@@ -11,7 +11,7 @@ import { PRODUTOS_INICIAIS, VENDIDOS_EXEMPLO } from '../data/produtos.js'
 
 const AppContext = createContext(null)
 
-// ---------- utilitários ----------
+
 const arredondar = (v) => Math.round(v * 100) / 100
 const somar = (lista) => lista.reduce((s, p) => s + p.total, 0)
 export const moeda = (v) => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',')
@@ -21,8 +21,7 @@ export function chaveDia(data) {
 }
 export const chaveMes = (data) => chaveDia(data).slice(0, 7)
 
-// O Firebase Authentication exige e-mail. Aluno e cantina entram por RA/usuário,
-// então montamos um e-mail interno só para o login (não precisa existir de verdade).
+
 const emailDoAluno = (ra) => `${ra}@aluno.filazero.app`
 const emailDaCantina = (usuario) => `${usuario}@filazero.app`
 const identificadorValido = (txt) => /^[a-z0-9._-]+$/.test(txt)
@@ -57,20 +56,20 @@ const lerCarrinho = () => {
 }
 
 export function AppProvider({ children }) {
-  // ----- sessão -----
+
   const [carregando, setCarregando] = useState(true) // true até saber quem está logado
   const [usuario, setUsuario] = useState(null) // { uid, email }
   const [papel, setPapel] = useState(null) // 'aluno' | 'cantina' | 'responsavel' | null
   const [aluno, setAluno] = useState(null) // perfil do aluno logado
   const [alunosResp, setAlunosResp] = useState([]) // alunos vinculados ao responsável logado
 
-  // ----- dados em tempo real -----
+
   const [pedidos, setPedidos] = useState([])
   const [pedidosOk, setPedidosOk] = useState(false)
   const [produtos, setProdutos] = useState([])
   const [cantinaAberta, setCantinaAberta] = useState(true)
 
-  // ----- por aba -----
+
   const [carrinho, setCarrinho] = useState(lerCarrinho)
   const [toast, setToast] = useState(null)
 
@@ -82,15 +81,13 @@ export function AppProvider({ children }) {
   const cantinaLogada = papel === 'cantina'
   const responsavelRa = alunoControlado?.ra || null
 
-  // ---------- pop-ups ----------
+
   const mostrarToast = useCallback((mensagem, opcoes = {}) => {
     setToast({ id: Date.now() + Math.random(), mensagem, ...opcoes })
   }, [])
   const fecharToast = useCallback(() => setToast(null), [])
 
-  // ---------- descobrir quem está logado ----------
-  // Cantina = existe em "funcionarios/{uid}". Aluno = existe em "alunos/{uid}".
-  // Responsável = qualquer outro login cujo e-mail está em "emailResponsavel" de algum aluno.
+ 
   const seq = useRef(0)
   const resolverPapel = useCallback(async (user) => {
     const meu = ++seq.current
@@ -132,13 +129,13 @@ export function AppProvider({ children }) {
 
   useEffect(() => onAuthStateChanged(auth, (user) => { resolverPapel(user) }), [resolverPapel])
 
-  // ---------- listeners em tempo real ----------
+
   const falhaListener = useCallback((nome) => (erro) => {
     console.error(`Erro ao ler ${nome}:`, erro)
     mostrarToast(`Não foi possível carregar ${nome}. Confira as regras do Firestore.`, { titulo: 'Erro de dados', tipo: 'erro' })
   }, [mostrarToast])
 
-  // cardápio + cantina aberta/fechada (qualquer pessoa logada)
+
   useEffect(() => {
     if (!usuario || !papel) { setProdutos([]); return undefined }
     const offProdutos = onSnapshot(collection(db, 'produtos'), (snap) => {
@@ -150,7 +147,7 @@ export function AppProvider({ children }) {
     return () => { offProdutos(); offConfig() }
   }, [usuario?.uid, papel, falhaListener]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // perfil do aluno ao vivo (saldo, restrições e limites mudam quando o responsável edita)
+
   useEffect(() => {
     if (papel !== 'aluno' || !usuario) return undefined
     return onSnapshot(doc(db, 'alunos', usuario.uid), (snap) => {
@@ -158,7 +155,7 @@ export function AppProvider({ children }) {
     }, falhaListener('o seu perfil'))
   }, [papel, usuario?.uid, falhaListener]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // aluno(s) do responsável ao vivo
+
   useEffect(() => {
     if (papel !== 'responsavel' || !usuario) return undefined
     const q = query(collection(db, 'alunos'), where('emailResponsavel', '==', usuario.email))
@@ -167,7 +164,7 @@ export function AppProvider({ children }) {
     }, falhaListener('os dados do aluno'))
   }, [papel, usuario?.uid, usuario?.email, falhaListener]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // pedidos: cantina vê os mais recentes de todos; aluno e responsável só os do aluno
+ 
   useEffect(() => {
     setPedidosOk(false)
     if (!usuario || !papel) { setPedidos([]); return undefined }
@@ -184,7 +181,7 @@ export function AppProvider({ children }) {
     }, falhaListener('os pedidos'))
   }, [usuario?.uid, papel, alunoControlado?.uid, falhaListener]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Avisos: pedido novo (cantina) e mudança de status (aluno)
+  
   const statusAnterior = useRef(null)
   useEffect(() => {
     if (!pedidosOk) { statusAnterior.current = null; return }
@@ -204,7 +201,7 @@ export function AppProvider({ children }) {
     }
   }, [pedidos, pedidosOk]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ---------- autenticação: aluno ----------
+
   async function loginAluno(ra, senha) {
     const raLimpo = ra.trim().toLowerCase()
     if (!identificadorValido(raLimpo) || !senha) return { ok: false, erro: 'RA ou senha inválidos.' }
@@ -245,7 +242,7 @@ export function AppProvider({ children }) {
     }
   }
 
-  // ---------- autenticação: cantina ----------
+
   async function loginCantina(usuarioDigitado, senha) {
     const u = (usuarioDigitado || '').trim().toLowerCase()
     if (!identificadorValido(u) || !senha) return { ok: false, erro: 'Usuário ou senha inválidos.' }
@@ -260,7 +257,7 @@ export function AppProvider({ children }) {
     }
   }
 
-  // ---------- autenticação: responsável ----------
+  
   async function loginResponsavel(email, senha) {
     const emailLimpo = (email || '').trim().toLowerCase()
     if (!senha) return { ok: false, primeiroAcesso: true, email: emailLimpo } // senha em branco = primeiro acesso
@@ -301,7 +298,7 @@ export function AppProvider({ children }) {
   const logoutCantina = sair
   const logoutResponsavel = sair
 
-  // ---------- cantina ----------
+  
   async function alternarCantinaAberta() {
     try {
       await setDoc(doc(db, 'config', 'cantina'), { aberta: !cantinaAberta }, { merge: true })
@@ -357,7 +354,7 @@ export function AppProvider({ children }) {
     }
   }
 
-  // ---------- carrinho ----------
+
   function itemEstaBloqueado(produto, alvo = aluno) {
     if (!alvo) return false
     return (alvo.categoriasBloqueadas || []).includes(produto.categoria) || (alvo.itensBloqueados || []).includes(produto.id)
@@ -385,7 +382,7 @@ export function AppProvider({ children }) {
     setCarrinho([])
   }
 
-  // ---------- gastos / limites / pedidos ----------
+
   function gastos(ra) {
     const hoje = chaveDia(new Date())
     const mes = chaveMes(new Date())
@@ -426,7 +423,7 @@ export function AppProvider({ children }) {
         formaPagamento, status: 'aguardando', criadoEm: new Date().toISOString(),
       }
       try {
-        // Transação: desconta o saldo, conta as vendas e cria o pedido tudo junto, ou nada.
+     
         await runTransaction(db, async (tx) => {
           const alunoRef = doc(db, 'alunos', aluno.uid)
           if (formaPagamento === 'saldo') {
@@ -452,7 +449,7 @@ export function AppProvider({ children }) {
     return { ok: false, erro: 'Não foi possível enviar o pedido agora.' }
   }
 
-  // ---------- portal do responsável (age sobre o aluno vinculado ao login) ----------
+ 
   async function atualizarRestricoes(ra, { categoriasBloqueadas, itensBloqueados }) {
     if (!alunoControlado || alunoControlado.ra !== ra) return { ok: false, erro: 'Aluno não encontrado.' }
     try {
@@ -493,16 +490,16 @@ export function AppProvider({ children }) {
   }
 
   const value = {
-    // sessão e dados
+    
     carregando, aluno, alunos: alunosResp, pedidos, produtos, carrinho, cantinaAberta, cantinaLogada, responsavelRa, alunoControlado, toast,
-    // aluno
+   
     loginAluno, cadastrarAluno, logoutAluno,
     adicionarAoCarrinho, alterarQtd, limparCarrinho, itemEstaBloqueado, criarPedido, gastos,
-    // cantina
+
     loginCantina, logoutCantina, alternarCantinaAberta, adicionarProduto, removerProduto, carregarCardapioInicial, atualizarStatusPedido,
-    // responsável
+   
     loginResponsavel, criarSenhaResponsavel, logoutResponsavel, atualizarRestricoes, atualizarLimites, adicionarSaldo,
-    // pop-up
+  
     mostrarToast, fecharToast,
   }
 
