@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext.jsx'
 
-// Pop-up interativo: fecha sozinho, pausa com o mouse em cima, tem botão de ação e de fechar.
+
 export default function Toast() {
   const { toast, fecharToast } = useApp()
   const navigate = useNavigate()
