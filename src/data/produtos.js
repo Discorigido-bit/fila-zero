@@ -1,6 +1,4 @@
-// Dados extraídos do protótipo. Ajustem preços/descrições livremente.
-// Isto é só a CARGA INICIAL: a lista real fica no AppContext (estado "produtos"),
-// porque a cantina agora pode adicionar/remover itens. Depois vira coleção do Firestore.
+
 export const CATEGORIAS = ['Lanches', 'Refeições', 'Bebidas', 'Sobremesas', 'Combos']
 
 export const PRODUTOS_INICIAIS = [
@@ -32,8 +30,7 @@ export const FORMAS_PAGAMENTO = {
   credito: 'Cartão de crédito',
 }
 
-// Contadores de exemplo usados só quando a cantina clica em "Carregar cardápio inicial",
-// para o ranking "Mais pedidos" não começar vazio. Podem ser zerados no Firestore.
+
 export const VENDIDOS_EXEMPLO = {
   'bebida-refri': 6, 'lanche-xburgao': 3, 'lanche-hotdog': 3, 'refeicao-prato': 2, 'combo-estudante': 2, 'bebida-suco': 1,
 }
