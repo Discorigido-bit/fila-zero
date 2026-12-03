@@ -13,7 +13,7 @@ export default function CriarSenhaResponsavel() {
   const { criarSenhaResponsavel } = useApp()
   const navigate = useNavigate()
 
-  // Se a pessoa cair aqui direto pela URL, sem ter passado pelo login, manda pro login.
+
   if (!email) return <Navigate to="/responsavel" replace />
 
   async function salvar(e) {
