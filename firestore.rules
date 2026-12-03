@@ -11,19 +11,19 @@ service cloud.firestore {
           || get(/databases/$(db)/documents/config/cantina).data.aberta == true;
     }
 
-    // Quem é funcionário da cantina (criado À MÃO no console: ver passo a passo)
+    
     match /funcionarios/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow write: if false;
     }
 
-    // Abrir/fechar a cantina
+   
     match /config/{id} {
       allow read: if logado();
       allow write: if cantina();
     }
 
-    // Cardápio. Alunos só podem AUMENTAR o contador "vendidos" (ranking de mais pedidos).
+   
     match /produtos/{id} {
       allow read: if logado();
       allow create, delete: if cantina();
@@ -34,7 +34,7 @@ service cloud.firestore {
       );
     }
 
-    // Perfil do aluno (id do documento = uid do login)
+   
     match /alunos/{uid} {
       allow read: if logado() && (
         request.auth.uid == uid
@@ -49,7 +49,7 @@ service cloud.firestore {
           && request.resource.data.saldo <= resource.data.saldo
           && request.resource.data.saldo >= 0)
         ||
-        // responsável: restrições, limites e recarga de saldo
+       
         (resource.data.emailResponsavel == request.auth.token.email
           && request.resource.data.diff(resource.data).affectedKeys()
                .hasOnly(['categoriasBloqueadas', 'itensBloqueados', 'limiteDiario', 'limiteMensal', 'saldo', 'recargas'])
@@ -57,7 +57,7 @@ service cloud.firestore {
       );
     }
 
-    // Pedidos
+ 
     match /pedidos/{id} {
       allow read: if logado() && (
         resource.data.alunoUid == request.auth.uid
