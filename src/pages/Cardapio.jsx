@@ -39,7 +39,7 @@ export default function Cardapio() {
   const [categoria, setCategoria] = useState('Todas')
   const { produtos, cantinaAberta } = useApp()
 
-  // Ranking: cada produto guarda um contador "vendidos" que sobe a cada pedido (atualiza ao vivo)
+ 
   const maisPedidos = useMemo(
     () => [...produtos].filter((p) => (p.vendidos || 0) > 0).sort((a, b) => b.vendidos - a.vendidos).slice(0, 5),
     [produtos],
